@@ -32,17 +32,21 @@ struct ControlView: View {
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
+    private func bannerInfo() -> (String, Color) {
+        if !model.online { return ("Keine Verbindung zur Zentrale", Color.hot) }
+        guard let s = st else { return ("Verbinde …", Color.gold) }
+        if s.estop { return ("NOT-AUS AKTIV", Color.hot) }
+        if !model.message.isEmpty { return (model.message, Color.orange) }
+        if !s.block.isEmpty { return (s.block, Color.hot) }
+        if !s.note.isEmpty { return (s.note, Color.orange) }
+        return ("Bereit", Color.good)
+    }
+
     private var banner: some View {
-        let note = model.message.isEmpty ? (st?.note ?? "") : model.message
-        let (text, color): (String, Color) =
-            !model.online ? ("Keine Verbindung zur Zentrale", .hot)
-            : st?.estop == true ? ("NOT-AUS AKTIV", .hot)
-            : st?.block.isEmpty == false ? (st!.block, .hot)
-            : !note.isEmpty ? (note, .orange)
-            : ("Bereit", .good)
-        return Text(text).font(.headline).foregroundColor(color)
+        let info = bannerInfo()
+        return Text(info.0).font(.headline).foregroundColor(info.1)
             .frame(maxWidth: .infinity).padding(.vertical, 12)
-            .background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: 12))
+            .background(info.1.opacity(0.15), in: RoundedRectangle(cornerRadius: 12))
     }
 
     private func port(_ i: Int) -> some View {
