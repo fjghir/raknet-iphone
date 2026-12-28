@@ -1,0 +1,40 @@
+name: iPhone-App bauen
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - name: Ohne Signatur bauen
+        run: |
+          set -o pipefail
+          xcodebuild -project Raknet.xcodeproj -scheme Raknet -configuration Release -sdk iphoneos \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build | grep -E "error:|warning:|BUILD" 
+          mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/Raknet.app Payload/
+          zip -qry Raknet.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: Raknet-ipa, path: Raknet.ipa, if-no-files-found: error }
+  bilder:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - name: Im Simulator starten und fotografieren
+        run: |
+          set -o pipefail
+          xcodebuild -project Raknet.xcodeproj -scheme Raknet -configuration Debug -sdk iphonesimulator \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | grep -E "error:|BUILD"
+          ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print([d["udid"] for v in json.load(sys.stdin)["devices"].values() for d in v if d["name"].startswith("iPhone")][-1])')
+          xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/Raknet.app
+          xcrun simctl launch "$ID" de.raknet.zuendzentrale && sleep 8 && xcrun simctl io "$ID" screenshot koppeln.png
+          xcrun simctl terminate "$ID" de.raknet.zuendzentrale
+          xcrun simctl launch "$ID" de.raknet.zuendzentrale -demo && sleep 6 && xcrun simctl io "$ID" screenshot steuern.png
+      - uses: actions/upload-artifact@v4
+        with: { name: bilder, path: "*.png" }
