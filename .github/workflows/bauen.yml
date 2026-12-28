@@ -5,7 +5,10 @@ on:
 permissions: { contents: read }
 jobs:
   ipa:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-15-intel, macos-15] }   # Intel als Ausweich, falls keine Apple-Chip-Macs frei sind
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -18,9 +21,9 @@ jobs:
           mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/Raknet.app Payload/
           zip -qry Raknet.ipa Payload
       - uses: actions/upload-artifact@v4
-        with: { name: Raknet-ipa, path: Raknet.ipa, if-no-files-found: error }
+        with: { name: "Raknet-ipa-${{ matrix.mac }}", path: Raknet.ipa, if-no-files-found: error }
   bilder:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
