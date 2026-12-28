@@ -122,7 +122,7 @@ final class Model: ObservableObject {
                 try await Task.sleep(nanoseconds: UInt64((sec + 0.5) * 1_000_000_000))
                 phase = .checking
                 let r = object(try await call("/api/pair/finish", ["session": session ?? ""]))
-                guard let t = r["token"] as? String else { throw ApiError(status: 0, text: "Kopplung fehlgeschlagen") }
+                guard let t = r["token"] as? String else { throw ApiError(status: 0, text: "Aktivierung fehlgeschlagen") }
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
                 session = nil
                 phase = .scan
@@ -165,7 +165,7 @@ final class Model: ObservableObject {
                     self.online = true
                     misses = 0
                 } catch let e as ApiError where e.status == 401 {
-                    self.disconnect("Bitte neu koppeln")
+                    self.disconnect("Bitte die App neu aktivieren")
                     return
                 } catch {
                     misses += 1

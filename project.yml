@@ -9,8 +9,8 @@ targets:
     sources: [Raknet]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: de.raknet.zuendzentrale
-      MARKETING_VERSION: "1.2"
-      CURRENT_PROJECT_VERSION: "3"
+      MARKETING_VERSION: "1.3"
+      CURRENT_PROJECT_VERSION: "4"
       TARGETED_DEVICE_FAMILY: "1"
       SWIFT_VERSION: "5.0"
       ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -23,6 +23,6 @@ targets:
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: Die Kamera scannt den Kopplungs-Code am kleinen Display der Zentrale.
+        NSCameraUsageDescription: Die Kamera liest den Aktivierungs-Code am Display der Zentrale.
         NSLocalNetworkUsageDescription: Raknet spricht über das WLAN mit der Zentrale.
         NSAppTransportSecurity: { NSAllowsArbitraryLoads: true }
