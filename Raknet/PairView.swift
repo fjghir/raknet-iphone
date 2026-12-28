@@ -22,7 +22,7 @@ struct PairView: View {
                 } else {
                     VStack(spacing: 12) {
                         Image(systemName: "camera").font(.largeTitle)
-                        Text("Die App braucht die Kamera für den Kopplungs-Code.").multilineTextAlignment(.center)
+                        Text("Die App braucht die Kamera für den Aktivierungs-Code.").multilineTextAlignment(.center)
                         Button("Kamera erlauben") {
                             if camera == .notDetermined {
                                 Task { await AVCaptureDevice.requestAccess(for: .video); refresh() }
@@ -58,9 +58,9 @@ struct PairView: View {
     @ViewBuilder private var status: some View {
         switch model.phase {
         case .scan:
-            info("Code am kleinen Display scannen", "Das iPhone muss im WLAN „Raknet“ sein. Abstand etwa 15 cm.")
+            info("App aktivieren", "An der Zentrale: Menü → App aktivieren. Dann die Wolke ins Kamerabild halten. Das iPhone muss im WLAN „Raknet“ sein.")
         case .starting:
-            info("Code erkannt", "Bitte ruhig halten …")
+            info("Wolke erkannt", "Bitte ruhig halten …")
         case .sequence:
             VStack(spacing: 10) {
                 Text("Ruhig halten").font(.title2.bold())

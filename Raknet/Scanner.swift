@@ -57,9 +57,9 @@ final class Camera: NSObject, AVCaptureMetadataOutputObjectsDelegate, @unchecked
             if out.availableMetadataObjectTypes.contains(.qr) { out.metadataObjectTypes = [.qr] }
         }
         session.commitConfiguration()
-        // Das Display ist nur 1,8" groß: Zoom, damit man nicht zu nah ran muss (Schärfe).
+        // Etwas Zoom, damit man nicht zu nah ans Display muss (Schärfe).
         if (try? cam.lockForConfiguration()) != nil {
-            cam.videoZoomFactor = min(2.5, cam.activeFormat.videoMaxZoomFactor)
+            cam.videoZoomFactor = min(1.6, cam.activeFormat.videoMaxZoomFactor)
             if cam.isFocusModeSupported(.continuousAutoFocus) { cam.focusMode = .continuousAutoFocus }
             if cam.isExposureModeSupported(.continuousAutoExposure) { cam.exposureMode = .continuousAutoExposure }
             cam.unlockForConfiguration()
