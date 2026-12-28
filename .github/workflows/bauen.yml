@@ -44,8 +44,7 @@ jobs:
             kill -0 "$pid" && echo "App laeuft noch: $n"
             xcrun simctl io "$ID" screenshot "$n.png"
           }
-          foto konto
-          foto mfa -demo-mfa
+          foto koppeln
           foto steuern -demo
       - uses: actions/upload-artifact@v4
         with: { name: bilder, path: "*.png" }
