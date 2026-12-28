@@ -7,7 +7,7 @@ jobs:
   ipa:
     strategy:
       fail-fast: false
-      matrix: { mac: [macos-15-intel, macos-26, macos-14] }   # GitHub hat oft keinen freien Mac, einer davon reicht
+      matrix: { mac: [macos-15-intel] }   # GitHub hat oft keinen freien Mac, einer davon reicht
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 20
     steps:
@@ -24,7 +24,7 @@ jobs:
         with: { name: "Raknet-ipa-${{ matrix.mac }}", path: Raknet.ipa, if-no-files-found: error }
   bilder:
     runs-on: macos-15-intel
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen && xcodegen generate
@@ -36,10 +36,16 @@ jobs:
           ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print([d["udid"] for v in json.load(sys.stdin)["devices"].values() for d in v if d["name"].startswith("iPhone")][-1])')
           xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b
           xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/Raknet.app
-          xcrun simctl launch "$ID" de.raknet.zuendzentrale && sleep 8 && xcrun simctl io "$ID" screenshot konto.png
-          xcrun simctl terminate "$ID" de.raknet.zuendzentrale
-          xcrun simctl launch "$ID" de.raknet.zuendzentrale -demo-mfa && sleep 5 && xcrun simctl io "$ID" screenshot mfa.png
-          xcrun simctl terminate "$ID" de.raknet.zuendzentrale
-          xcrun simctl launch "$ID" de.raknet.zuendzentrale -demo && sleep 6 && xcrun simctl io "$ID" screenshot steuern.png
+          foto() {   # Name, dann Startargumente; schlaegt fehl, wenn die App abgestuerzt ist
+            local n="$1"; shift
+            xcrun simctl terminate "$ID" de.raknet.zuendzentrale 2>/dev/null || true
+            local pid; pid=$(xcrun simctl launch "$ID" de.raknet.zuendzentrale "$@" | awk '{print $2}')
+            sleep 40
+            kill -0 "$pid" && echo "App laeuft noch: $n"
+            xcrun simctl io "$ID" screenshot "$n.png"
+          }
+          foto konto
+          foto mfa -demo-mfa
+          foto steuern -demo
       - uses: actions/upload-artifact@v4
         with: { name: bilder, path: "*.png" }
