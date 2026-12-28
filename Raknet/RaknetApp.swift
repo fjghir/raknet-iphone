@@ -3,14 +3,16 @@ import SwiftUI
 @main
 struct RaknetApp: App {
     @StateObject private var model = Model()
+    @StateObject private var account = Account()
     @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
             Group {
-                if model.token == nil { PairView() } else { ControlView() }
+                if account.step != .ready { AccountView() } else if model.token == nil { PairView() } else { ControlView() }
             }
             .environmentObject(model)
+            .environmentObject(account)
             .preferredColorScheme(.dark)
             .onChange(of: phase) { p in model.setActive(p != .background) }
         }

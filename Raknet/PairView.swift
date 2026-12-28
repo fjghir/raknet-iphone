@@ -3,6 +3,7 @@ import SwiftUI
 
 struct PairView: View {
     @EnvironmentObject var model: Model
+    @EnvironmentObject var account: Account
     @State private var camera = AVCaptureDevice.authorizationStatus(for: .video)
     @State private var settings = false
 
@@ -38,10 +39,11 @@ struct PairView: View {
         .background(Color.bg.ignoresSafeArea())
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in refresh() }
         .onAppear { model.probe() }
-        .alert("Adresse der Zentrale", isPresented: $settings) {
+        .alert("Einstellungen", isPresented: $settings) {
             TextField("10.42.0.1", text: $model.host).autocorrectionDisabled().textInputAutocapitalization(.never)
             Button("Fertig") {}
-        } message: { Text("Im WLAN „Raknet“ ist das 10.42.0.1") }
+            Button("Konto abmelden", role: .destructive) { account.reset() }
+        } message: { Text("Im WLAN „Raknet“ ist das 10.42.0.1. Angemeldet als \(account.email).") }
     }
 
     private func refresh() { camera = AVCaptureDevice.authorizationStatus(for: .video) }
